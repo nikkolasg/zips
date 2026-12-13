@@ -221,7 +221,7 @@ A second ballot with the same tag does not count. A wallet that sends one loses 
 
 ## 5. The recursion
 
-This section specifies what the circuits check. It does not select a proof system.
+This section specifies what the circuits check. The proof system is the one of document 1, Section 14.
 
 The list of Section 3 has no fixed length, and the authentication proof has a fixed size. So the wallet proves the statement in steps of one note each. There are two circuits: the step circuit and the closing circuit. Each has its own key. The wallet makes one step proof for each note, in the order of the nullifiers, and then one closing proof. Each proof verifies the proof before it.
 
@@ -488,7 +488,7 @@ An implementation needs these vectors. Each vector gives inputs and expected out
 
 # Open issues
 
-1. **Proof system and fixed sizes (P9, P26).** The proof system is not selected. The proposal for `auth_proof_size` is 120,000 bytes. The final value is the largest size of a closing proof, computed from the layout of the closing key, not from samples. The suite also fixes the number and the lengths of the accumulated claims (measured: 3,520 and 1,696 bytes).
+1. **Proof system and fixed sizes (P9, P26).** The proof system is a fork of Hinoki (P9). The proposal for `auth_proof_size` is 120,000 bytes. The final value is the largest size of a closing proof, computed from the layout of the closing key, not from samples. The suite also fixes the number and the lengths of the accumulated claims (measured: 3,520 and 1,696 bytes).
 2. **The two trees (P24).** This document specifies the Orchard note commitment tree for condition 4. A path in that tree costs much more in a circuit than a path in a tree with a conventional hash. The alternative is a second tree over the same note commitments, with H, which each trustee and observer computes. For the nullifier gap tree, the proposal is H with the labels of Section 1.1. The present protocol uses Poseidon. A change needs new PIR data and new circuit parts.
 3. **The PIR scheme (P25).** The scheme of the present protocol, and its encoding in `pirquery` and `pirreply`.
 4. **`snapshot_depth` (P17).** Proposed 100 blocks, about 42 minutes with blocks of 25 seconds. It must be larger than the depth of a likely reorganisation.

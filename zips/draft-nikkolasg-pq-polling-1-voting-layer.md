@@ -104,7 +104,7 @@ This document keeps the count of the present protocol: add the ciphertexts, then
 - Protection against vote buying. A voter can show its secret values.
 - A change of a ballot. The first valid ballot with a tag counts.
 - A post-quantum authentication proof. Each plugin states which of its parts are post-quantum.
-- The selection of a proof system. Sections 7, 11 and 14 give the statements and the properties that a proof system must have.
+- The internals of the proof system. Section 14 names it, and Sections 7, 11 and 14 give the statements and the properties that it must have.
 
 # Specification
 
@@ -120,7 +120,7 @@ This document keeps the count of the present protocol: add the ciphertexts, then
 | m, p_1 … p_m | Number of share moduli, and the moduli | Open parameter P2: m = 2, p_1 = 16,381, p_2 = 16,369 |
 | ENC | Parameter set of the encryption | Open parameter P1, see below |
 | H | One hash function with a label for each use | Open parameter P5: SHA3-256 (Section 13.2) |
-| PS | Proof system | Not selected (open parameter P9). Section 14 gives its properties. |
+| PS | Proof system | A fork of Hinoki (open parameter P9). Section 14 gives its properties. |
 
 The product p_1 · … · p_m MUST be larger than W_max. Each p_j MUST be a prime larger than N. Each p_j MUST divide q. With N = 3f + 1, T is 2f + 1.
 
@@ -476,7 +476,7 @@ Let m be the number of ballots of the final list as u32, then their ballot hashe
 
 ## 14. Requirements on the proof system
 
-This document does not select PS. A suite names it (Section 15). PS MUST have these properties for each statement of this set (Sections 7 and 11, and the statements of the plugin):
+PS is a fork of Hinoki [^hinoki-fork]. Hinoki is a prover for halo2 that uses hashes only [^hinoki]. The fork proves circuits with many hashes, and recursion, at a much lower cost. A suite names PS (Section 15). PS MUST have these properties for each statement of this set (Sections 7 and 11, and the statements of the plugin):
 
 - **Zero knowledge.** A proof shows nothing about the private inputs beyond the truth of the statement.
 - **Knowledge soundness.** A prover that makes a valid proof knows private inputs that meet each condition.
@@ -513,7 +513,7 @@ A suite is a named set of choices for a round. The field `vote_protocol` holds i
 | ENC | Section 1 (P1 to P4) |
 | A | Section 13.3 (P7) |
 | Key signature | Open (P8) |
-| PS | Not selected (P9). Lengths of `plugin_part` and `vote_proof`: P26 |
+| PS | A fork of Hinoki (P9). Lengths of `plugin_part` and `vote_proof`: P26 |
 | Log version | 1 (document 2) |
 | Plugin | `coinholder-1` (document 5) |
 
@@ -564,7 +564,7 @@ An implementation needs these vectors. The values are to be produced with a refe
 - **The final list hash in the decryption statement.** It binds a sum to one list. Two sums of one trustee for two lists are then public evidence that the trustee broke the rule of Section 11.
 - **One hash H with a label for each use.** One hash for all uses keeps the implementations small. SHA3-256 is the hash that the experiment proves at a low cost. An algebraic hash is excluded for each value that this document defines.
 - **Encodings in this document.** Six documents need the same integers, lengths and hashes. One set of rules in one place avoids two encodings of one value.
-- **No proof system is named.** This document fixes the statements, which are the content of the circuits. The proof system changes the sizes, the times and possibly H, and the voting layer does not depend on it.
+- **The statements do not depend on the proof system.** This document fixes the statements, which are the content of the circuits. The proof system, a fork of Hinoki, changes the sizes, the times and possibly H. Another proof system that meets Section 14 can replace it, and the voting layer does not change.
 
 # Security and privacy considerations
 
@@ -587,7 +587,7 @@ An implementation needs these vectors. The values are to be produced with a refe
 4. The labels (P6). Provisional.
 5. The derivation of A (P7). Proposed by rejection sampling from SHAKE256. Open for review.
 6. The key signature (P8): its parameters for this ring and this modulus, its encoding and its length. It needs a written argument that it stops the attack of the combined key. It also needs a check that one key can sign one time and then decrypt.
-7. The proof system PS (P9). It must meet Section 14. The digests of the verifying keys depend on it.
+7. The proof system PS (P9): a fork of Hinoki. It must meet Section 14. The digests of the verifying keys depend on it.
 8. The fixed lengths of `plugin_part` and `vote_proof` (P26). The measured proofs move by about 1 kB with random query positions. A suite must fix the largest size from the layout of each key.
 9. What happens when a trustee publishes no valid round key before `open_height`. This draft says that no wallet makes a ballot then, and document 3, Section 2.2 says that the round does not start.
 10. The fallback design: a hash commitment for each share, a small encryption, and a sum proof that opens one hash for each ballot. It is the choice if the cost of the vote proof on a phone fails.
@@ -600,4 +600,8 @@ An implementation needs these vectors. The values are to be produced with a refe
 [^vote-config]: Vote Configuration Format, pull request 1244 of the zcash/zips repository.
 [^fips202]: FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions: https://csrc.nist.gov/pubs/fips/202/final
 [^fips204]: FIPS 204, Module-Lattice-Based Digital Signature Standard: https://csrc.nist.gov/pubs/fips/204/final
+[^hinoki]: Hinoki, an opt-in prover backend for halo2: https://github.com/zcash/halo2/pull/1021.
+
+[^hinoki-fork]: The fork of Hinoki, with a faster prover for circuits with many hashes and with recursion: https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase. An overview is at https://hackmd.io/@nikkolasg/r14Qu4OxQe.
+
 [^exp-voting]: "Hinoki: recursion, memory and proof size", chapter "The registration" and its vote proof and ballot measurements: https://hackmd.io/@nikkolasg/r14Qu4OxQe. It gives the measured sizes and times of this document.

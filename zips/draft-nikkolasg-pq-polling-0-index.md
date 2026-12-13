@@ -93,11 +93,11 @@ Each value is a proposal. A value marked "review" needs a cryptographic review.
 | P2 | Share moduli | m = 2, p_1 = 16,381, p_2 = 16,369 | Review | 1, Section 1 |
 | P3 | Distribution of small coefficients | Uniform in {−1, 0, 1} | Review | 1, Section 1 |
 | P4 | Decryption noise bound E | 4,296,015,872 < Δ_j / 2 | Follows P1 to P3 (review) | 1, Section 1 |
-| P5 | Hash H | SHA3-256 with a 16-byte label; SHAKE256 | Depends on the proof system (review) | 1, Section 13.2 |
+| P5 | Hash H | SHA3-256 with a 16-byte label; SHAKE256 | Review. The fork of Hinoki (P9) proves Keccak-f[1600] at a low cost | 1, Section 13.2 |
 | P6 | Labels and identifiers | The table of document 1, Section 13.2; plugin `coinholder-1` | Provisional | 1, 5 |
 | P7 | Derivation of the matrix A | Rejection sampling from SHAKE256 | Review | 1, Section 13.3 |
 | P8 | Key signature | ML-DSA construction on the ring of document 1; stand-in of 2,420 bytes | Not designed (review) | 1, Section 4.1 |
-| P9 | Proof system and verifying keys | Not selected | Needs a selection and a review | 1, Section 14 |
+| P9 | Proof system and verifying keys | A fork of Hinoki, the hash-based prover for halo2: https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase | The verifying keys are not made yet; a review | 1, Section 14 |
 | P10 | Signature of the administrators | ML-DSA-65, 2 of 3 | Administrators not named | 3, Section 2.1 |
 | P11 | Number of clerks | 5 (3 to 64) | Security decision of a round | 3, Section 2 |
 | P12 | `batch_size` | 1 for a first round | Cost against receipt time | 3, Section 2 |
