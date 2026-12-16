@@ -338,7 +338,7 @@ Each failure has its own code. A `refuse` holds no text.
 | 1 | `malformed` | The ballot does not decode by document 1, Section 13.4, or its padding is not zero |
 | 2 | `wrong_round` | The `round_id` of the `hello` or of the ballot is not the round of the connection |
 | 3 | `not_open` | The Zcash tip of the node is below `open_height`, and the ballot is not in the wanted set (Section 6.1) |
-| 4 | `closed` | The Zcash tip of the node is above `close_height`, and the ballot is not in the wanted set |
+| 4 | `closed` | The Zcash tip of the node is at or above `close_height`, and the ballot is not in the wanted set |
 | 5 | `auth_proof_invalid` | The field `plugin_part` of the ballot is not valid (document 1, Section 9, rule 2) |
 | 6 | `vote_proof_invalid` | The vote proof does not verify (document 1, Section 9, rule 3) |
 | 7 | `too_large` | The message is larger than its limit. The node then also closes the connection |
@@ -406,7 +406,7 @@ A node keeps a **wanted set**. It holds the ballot hashes of each leaf list of a
 1. It computes the ballot hash. If it holds that ballot, it answers `stored` and stops. If the ballot hash is in the wanted set and the payload has the length of a ballot of the round (document 1, Section 13.4), it keeps the bytes as an item, whatever the result of the steps below. If a step below fails for such an item, it answers that step and does not announce, relay or include the item.
 2. It decodes the ballot (document 1, Section 13.4). If decoding fails, it answers `refuse` with `malformed` and stops.
 3. If the `round_id` of the ballot is not the round, it answers `refuse` with `wrong_round` and stops.
-4. If the ballot hash is not in the wanted set, it applies the time rule. If its Zcash tip is below `open_height`, it answers `not_open`. If its tip is above `close_height`, it answers `closed`. In both cases it stops.
+4. If the ballot hash is not in the wanted set, it applies the time rule. If its Zcash tip is below `open_height`, it answers `not_open`. If its tip is at or above `close_height`, it answers `closed`. The next block is then above `close_height`, so no new batch root over the ballot can be in the round. In both cases it stops.
 5. The ballot hash can be outside the wanted set while the node holds a different valid ballot with the same anonymous tag. Then it answers `refuse` with `repeated_tag` and stops (Section 6.3).
 6. It verifies the field `plugin_part`. If it is not valid, it answers `auth_proof_invalid` and stops.
 7. It verifies the vote proof. If it does not verify, it answers `vote_proof_invalid` and stops.
@@ -621,7 +621,7 @@ A request that fails has a status code from the table below and an error body. A
 |---|---|---|
 | 200 | | The request succeeded |
 | 400 | `malformed`, `wrong_round`, `auth_proof_invalid`, `vote_proof_invalid` | The ballot or the request is not valid, or the path names a different round |
-| 403 | `not_open`, `closed` | The ballot comes before `open_height` or after `close_height`, by the rule of Section 6.1 |
+| 403 | `not_open`, `closed` | The ballot comes before `open_height`, or when the tip is at or above `close_height`, by the rule of Section 6.1 |
 | 404 | `not_served` | The clerk does not hold the leaf list, the sum file or the result |
 | 409 | `repeated_tag` | The clerk holds a different valid ballot with the same anonymous tag (Section 6.3) |
 | 413 | `too_large` | The body is larger than its limit (Section 12.5) |
@@ -675,7 +675,7 @@ An implementation needs the vectors below. The first implementation is to produc
 8. A `receipt` with one entry for leaf lists of 1, 2, 3, 5 and 50,000 hashes, with the audit path of document 2, Section 2.1.
 9. A `result` for a round of two proposals of 2 and 8 options.
 10. A sequence of messages, and the message after which a node closes the connection by Section 8.4.
-11. The steps of Section 6.1 for a duplicate, a repeat, a repeat in the wanted set and a ballot after `close_height`.
+11. The steps of Section 6.1 for a duplicate, a repeat, a repeat in the wanted set, a ballot at the tip `close_height` − 1, and a ballot at the tip `close_height`.
 12. The interface for wallets: a `POST ballot` that the clerk stores (200 and the ballot hash); a `POST ballot` for each refusal of Section 12.3, with its status and error body; a `GET receipt` with one entry; a `GET receipt` for an unknown ballot hash, with 200 and an empty list; a `GET leaves` for a root that the clerk does not hold (404); and the same requests in OHTTP form.
 
 # Rationale

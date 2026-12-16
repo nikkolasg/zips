@@ -14,7 +14,7 @@ The six documents of this protocol use one set of terms. Each document defines t
 
 - **Voter and wallet.** A voter is a person or an entity that may vote in a poll. The wallet is the software of the voter, and it makes the ballot.
 - **Round.** A round is one poll period. It has one round file, one set of proposals and one set of trustees. The round opens at the height `open_height` and closes at the height `close_height`. The close is the height `close_height`.
-- **Open parameter.** An open parameter is a value that is not decided yet. Each one has an identifier from P1 to P28 and a proposed value, and the index document lists all of them.
+- **Open parameter.** An open parameter is a value that is not decided yet. Each one has an identifier from P1 to P29 and a proposed value, and the index document lists all of them.
 - **Proposal.** A proposal is one question of a round, with D options, 2 ≤ D ≤ 8. An option is one answer that a voter can select. A round has one or more proposals.
 - **Abstain.** A voter abstains on a proposal when it selects no option on that proposal. The ballot then holds encrypted shares of zero for that proposal.
 - **Weight.** The weight of a voter is its voting power, as a number of vote units. The authentication module defines the unit.

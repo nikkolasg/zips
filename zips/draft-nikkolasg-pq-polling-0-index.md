@@ -133,6 +133,7 @@ Each value is a proposal. A value marked "review" needs a cryptographic review.
 | P26 | Key exchange of the network | TLS 1.3 with `X25519MLKEM768` (RFC 10024, code point 0x11EC). A party MUST implement and offer it, and SHOULD refuse a connection without it | Whether the refusal of a classical key exchange becomes MUST | 6, Section 3.2 |
 | P27 | `post_margin` | 4 blocks (about 100 seconds) | Time for a posted record to be in a block; not measured | 3, Sections 5 and 14 |
 | P28 | Key exchange of OHTTP | A post-quantum hybrid HPKE suite; the choice is work in progress elsewhere | Not chosen | 6, Section 12.1 |
+| P29 | `record_expiry` | 8 blocks (about 200 seconds) | Time before a party can post a record again; not measured | 2, Section 2 |
 
 ## Zcash facts that the drafts use
 

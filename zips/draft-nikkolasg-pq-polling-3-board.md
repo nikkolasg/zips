@@ -17,7 +17,7 @@ The six documents of this protocol use one set of terms. The index document (`dr
 - **Weight.** The weight of a voter is its voting power, as a number of vote units.
 - **Right to vote.** A right to vote is what a voter proves to vote with a weight. For the coinholder module of document 5, it is one set of Zcash keys and their notes.
 - **Round.** A round is one poll period. It has one round file, one set of proposals and one set of trustees. The round file and the trustees are defined below.
-- **Open parameter.** An open parameter is a value that is not decided yet. Each one has an identifier from P1 to P28 and a proposed value, and the index document lists all of them.
+- **Open parameter.** An open parameter is a value that is not decided yet. Each one has an identifier from P1 to P29 and a proposed value, and the index document lists all of them.
 - **Ballot.** A ballot is the one message that the software of a voter makes for one vote in a round. It covers each proposal of the round (document 1, Section 8).
 - **Suite.** A suite is a named set of choices for a round, for example the hash function and the proof system (document 1, Section 15). The verifying keys of the suite are the keys that verify each proof of a ballot and of a sum.
 - **H.** H is the hash function of the suite of the round. Each use of H has its own label (document 1, Section 13.2).
@@ -287,7 +287,7 @@ This section applies the generic log of document 2 to a round. All records of a 
 - A party MUST post its records in the version of the log layer (document 2, Section 6) that the suite names.
 - The value `max_leaves` is fixed by this table. It is not a field of the round file.
 - The data of a record holds nothing about a ballot except, through a batch root, its ballot hash.
-- A party that posts a record again, for example with a higher fee, follows the replacement rule of document 2, Section 2.
+- A party that posts a record follows the rules of document 2, Section 2 for its expiry height, and for a record that it posts again.
 
 ## 5. Batch roots
 
@@ -507,7 +507,7 @@ A clerk has these states. It moves to the next state when the tip of its Zcash n
 | State | From the height | What it does | On an error |
 |---|---|---|---|
 | Setup | Before `open_height` | It accepts the round file (Section 2.3). It connects to the network (document 6). | If the round file is not accepted, the clerk stops and reports the failure of Section 2.3. |
-| Open | `open_height` | It verifies, stores and passes on ballots (Section 11). If it posts batch roots, it includes ballots and posts roots (Section 5). It serves leaf lists, ballots and receipts. | For an invalid ballot, it refuses the ballot (document 6, Section 5). For a record that does not get into a block, it posts the record again with a higher fee, by the replacement rule of document 2, Section 2. |
+| Open | `open_height` | It verifies, stores and passes on ballots (Section 11). If it posts batch roots, it includes ballots and posts roots (Section 5). It serves leaf lists, ballots and receipts. | For an invalid ballot, it refuses the ballot (document 6, Section 5). For a record that does not get into a block, it posts the record again after its expiry height, with a higher fee, by the rules of document 2, Section 2. |
 | After the close | `close_height` + 1 | It accepts no ballot that is under no batch root in the round. It gets each leaf list and each ballot of each batch root in the round, and it accepts them also from trustees. | For a leaf list or a ballot that it cannot get, it asks other clerks. |
 | Final | F + `confirmations` | It computes the batch roots that count, the final list (Section 9) and the result (document 1, Section 12). It serves ballots, leaf lists and the result. | If it has fewer than T valid sums by the sum deadline, it reports the trustees with no valid sum. |
 | Done | F + `retention` | It MAY delete the data of the round. | |

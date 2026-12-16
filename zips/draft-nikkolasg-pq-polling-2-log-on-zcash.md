@@ -99,7 +99,16 @@ This section specifies the form of a record and of its data. A record is a Zcash
 
 The layer reads no other input and no other output of the transaction.
 
-A party that posts a record again, for example with a higher fee, MUST spend in the new transaction an input that the first transaction spends. Zcash accepts at most one of two transactions that spend the same input, so at most one of them is in a block.
+A record can stay out of the blocks, for example because its fee is too low. The party then posts the record again in a new transaction. Two properties of Zcash decide how it does this:
+
+- A Zcash node that holds a transaction refuses a second transaction that spends the same input, also when the second one pays a higher fee. So a party cannot replace a record while the nodes still hold its first transaction.
+- A transaction has an expiry height. It cannot be in a block above that height, and the nodes drop it when the tip reaches that height.
+
+So the expiry height of a record decides how soon the party can post the record again. The value `record_expiry` is a number of blocks. It is open parameter P29, proposed 8 blocks (about 200 seconds).
+
+- A party SHOULD set the expiry height of the transaction of a record to the height of the tip plus `record_expiry`.
+- A party that posts a record again MUST spend in the new transaction an input that the first transaction spends. Zcash accepts at most one of two transactions that spend the same input, so at most one of them is in a block.
+- A party SHOULD post the record again only when the tip is at or above the expiry height of the first transaction and the record is not in a block. The new transaction can pay a higher fee.
 
 - A reader MUST ignore a record with a kind that the application does not use.
 - A reader MUST ignore a transaction whose `OP_RETURN` data does not have the form of Section 2.3.
